@@ -61,7 +61,7 @@ class SaveEventListener implements XEventListener {
 			XWindowPeer xWindow = (XWindowPeer) UnoRuntime.queryInterface(XWindowPeer.class, frame.getContainerWindow());
 			XMessageBoxFactory xToolkit = (XMessageBoxFactory) UnoRuntime.queryInterface(XMessageBoxFactory.class, xWindow.getToolkit());
 			XMessageBox box = xToolkit.createMessageBox(xWindow, MessageBoxType.WARNINGBOX,
-					MessageBoxButtons.BUTTONS_OK, "Zotero Integration",
+					MessageBoxButtons.BUTTONS_OK, "Citate Integration",
 					Document.SAVE_WARNING_STRING);
 			box.execute();
 		}

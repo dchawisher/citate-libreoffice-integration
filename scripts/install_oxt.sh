@@ -15,5 +15,5 @@ unopkg_path="$LIBREOFFICE_INSTALL_PATH/program/unopkg"
 
 cd $SCRIPT_DIR/..
 
-echo "Installing Zotero LibreOffice extension into LibreOffice..."
-$unopkg_path add -f install/Zotero_LibreOffice_Integration.oxt
+echo "Installing Citate LibreOffice extension into LibreOffice..."
+$unopkg_path add -f install/Citate_LibreOffice_Integration.oxt

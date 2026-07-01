@@ -81,10 +81,10 @@ cp "$LIB_DIR"/*jar "$OXT_DIR/external_jars/"
 
 # Zip up oxt
 mkdir -p "$INSTALL_DIR"
-rm -f "$INSTALL_DIR/Zotero_LibreOffice_Integration.oxt"
+rm -f "$INSTALL_DIR/Citate_LibreOffice_Integration.oxt"
 (
     cd "$OXT_DIR"
-    zip -r "$INSTALL_DIR/Zotero_LibreOffice_Integration.oxt" . \
+    zip -r "$INSTALL_DIR/Citate_LibreOffice_Integration.oxt" . \
         -x '*/.svn/*' -x '*/.DS_Store'
 )
 
@@ -92,4 +92,4 @@ rm -f "$INSTALL_DIR/Zotero_LibreOffice_Integration.oxt"
 rm -rf "$OXT_DIR/Zotero.jar" "$OXT_DIR/external_jars"
 
 echo ""
-echo "Done → install/Zotero_LibreOffice_Integration.oxt"
+echo "Done → install/Citate_LibreOffice_Integration.oxt"

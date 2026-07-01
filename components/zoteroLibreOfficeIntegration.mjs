@@ -311,10 +311,10 @@ var Comm = new function() {
 	this.incompatibleVersion = function() {
 		var ps = Components.classes["@mozilla.org/embedcomp/prompt-service;1"]
 			.getService(Components.interfaces.nsIPromptService);
-		var shouldReinstall = ps.confirm(null, "Zotero LibreOffice Integration Error",
-			'The version of the Zotero LibreOffice Integration component installed within '+
+		var shouldReinstall = ps.confirm(null, "Citate LibreOffice Integration Error",
+			'The version of the Citate LibreOffice Integration component installed within '+
 			'LibreOffice does not appear to match '+
-			'this Zotero Standalone version. '+
+			'this Citate version. '+
 			'Would you like to attempt to reinstall it?\n\n'+
 			'Please ensure your LibreOffice installation is properly detected. If you '+
 			'continue to experience this error, click the "Manual Installation" button '+
@@ -340,7 +340,7 @@ var Comm = new function() {
  */
 var Application = function() {};
 Application.prototype = {
-	classDescription: "Zotero LibreOffice Integration Application",
+	classDescription: "Citate LibreOffice Integration Application",
 	getActiveDocument: async function() {
 		var retVal = Comm.sendCommand("Application_getActiveDocument", [API_VERSION]);
 		if(typeof retVal !== "object" || retVal[0] !== API_VERSION) Comm.incompatibleVersion();

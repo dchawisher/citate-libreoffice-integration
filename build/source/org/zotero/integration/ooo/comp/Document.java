@@ -1,24 +1,24 @@
 /*
 	***** BEGIN LICENSE BLOCK *****
-	
+
 	Copyright (c) 2017  Zotero
 						Center for History and New Media
 						George Mason University, Fairfax, Virginia, USA
 						http://zotero.org
-	
+
 	Zotero is free software: you can redistribute it and/or modify
 	it under the terms of the GNU Affero General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
-	
+
 	Zotero is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU Affero General Public License for more details.
-	
+
 	You should have received a copy of the GNU Affero General Public License
 	along with Zotero.  If not, see <http://www.gnu.org/licenses/>.
-	
+
 	***** END LICENSE BLOCK *****
 */
 
@@ -89,7 +89,7 @@ import com.sun.star.util.InvalidStateException;
 public class Document {
 	static final int NOTE_FOOTNOTE = 1;
 	static final int NOTE_ENDNOTE = 2;
-	
+
 	Application app;
 	int ID;
 	XTextRangeCompare textRangeCompare;
@@ -107,10 +107,10 @@ public class Document {
 	XUndoManager undoManager;
 	int insertTextIntoNote = 0;
 	private Boolean recordChanges = null;
-	
+
 	private static boolean checkExperimentalMode = true;
 	private static boolean statusExperimentalMode = false;
-	
+
 	// NOTE: This list must be sorted. See the API docs for XMultiPropertySet for more details.
 	static final String[] PROPERTIES_CHANGE_TO_DEFAULT =
 		{"CharCaseMap", "CharEscapement", "CharEscapementHeight", "CharPosture", "CharUnderline", "CharWeight"};
@@ -118,26 +118,26 @@ public class Document {
 	static final String[] PREFS_PROPERTIES = {"ZOTERO_PREF", "CSL_PREF"};
 	static final String FIELD_PLACEHOLDER = "{Citation}";
 	static final String BOOKMARK_REFERENCE_PROPERTY = "ZOTERO_BREF_";
-	static final String UNDO_RECORD_NAME = "Zotero Action"; 
-	
+	static final String UNDO_RECORD_NAME = "Citate Action";
+
 	static final int BOOKMARK_ADD_CHARS = 12;
 	static final int REFMARK_ADD_CHARS = 10;
 	static final String BIBLIOGRAPHY_CODE = "BIBL";
-	
+
 	static final double MM_PER_100_TWIP = 25.4/1440*100;
-	
+
 	static final String IMPORT_LINK_URL = "https://www.zotero.org/";
 	static final String IMPORT_ITEM_PREFIX = "ITEM CSL_CITATION ";
 	static final String IMPORT_BIBL_PREFIX = "BIBL ";
 	static final String IMPORT_DOC_PREFS_PREFIX = "DOCUMENT_PREFERENCES ";
 	// ZOTERO_EXPORTED_DOCUMENT is legacy/beta support that can be removed later
-	static final String[] EXPORTED_DOCUMENT_MARKER = 
+	static final String[] EXPORTED_DOCUMENT_MARKER =
 		{"ZOTERO_TRANSFER_DOCUMENT", "ZOTERO_EXPORTED_DOCUMENT"};
-	
-	static String ERROR_STRING = "An error occurred communicating with Zotero:";
-	static String SAVE_WARNING_STRING = "This document contains Zotero ReferenceMarks. Upon reopening the document, Zotero will be unable to edit existing citations or add new references to the bibliography.\n\nTo save Zotero citation information, please select the \"ODF Text Document\" format when saving, or switch to Bookmarks in the Zotero Document Preferences.";
+
+	static String ERROR_STRING = "An error occurred communicating with Citate:";
+	static String SAVE_WARNING_STRING = "This document contains Citate ReferenceMarks. Upon reopening the document, Citate will be unable to edit existing citations or add new references to the bibliography.\n\nTo save Citate citation information, please select the \"ODF Text Document\" format when saving, or switch to Bookmarks in the Citate Document Preferences.";
 	TextTableManager textTableManager;
-	
+
 	public Document(Application anApp, int anID) throws Exception {
 		app = anApp;
 		ID = anID;
@@ -146,7 +146,7 @@ public class Document {
 		frame = desktop.getCurrentFrame();
 		component = desktop.getCurrentComponent();
 		controller = frame.getController();
-		docFactory = (XMultiServiceFactory) UnoRuntime.queryInterface(XMultiServiceFactory.class, component); 
+		docFactory = (XMultiServiceFactory) UnoRuntime.queryInterface(XMultiServiceFactory.class, component);
 		textDocument = (XTextDocument) UnoRuntime.queryInterface(XTextDocument.class, component);
 		text = textDocument.getText();
 		textRangeCompare = (XTextRangeCompare) UnoRuntime.queryInterface(XTextRangeCompare.class, text);
@@ -174,7 +174,7 @@ public class Document {
 		// complete document
 		app.documentComplete(ID);
 	}
-	
+
 	public void exportDocument(String fieldType, String importInstructions) throws Exception {
 		prepareDocumentForEditing();
 		ArrayList<ReferenceMark> marks = getFields(fieldType);
@@ -185,7 +185,7 @@ public class Document {
 			XPropertySet props = (XPropertySet) UnoRuntime.queryInterface(XPropertySet.class, oldRange);
 			props.setPropertyValue("HyperLinkURL", IMPORT_LINK_URL);
 		}
-		
+
 		String data = IMPORT_DOC_PREFS_PREFIX + getDocumentData();
 		XTextCursor cursor = text.createTextCursor();
 		// Import instructions
@@ -200,7 +200,7 @@ public class Document {
 		cursor.gotoStart(false);
 		text.insertString(cursor, EXPORTED_DOCUMENT_MARKER[0], false);
 		text.insertControlCharacter(cursor, ControlCharacter.PARAGRAPH_BREAK, false);
-		
+
 		// documentData
 		cursor.gotoEnd(false);
 		text.insertControlCharacter(cursor, ControlCharacter.PARAGRAPH_BREAK, false);
@@ -209,7 +209,7 @@ public class Document {
 		XPropertySet props = (XPropertySet) UnoRuntime.queryInterface(XPropertySet.class, cursor);
 		props.setPropertyValue("HyperLinkURL", IMPORT_LINK_URL);
 	}
-	
+
 	public boolean importDocument() throws Exception {
 		prepareDocumentForEditing();
 		ArrayList<XTextRange> importLinks = getImportLinks(text);
@@ -257,10 +257,10 @@ public class Document {
 		}
 		return dataImported;
 	}
-	
+
 	public void insertText(String textString) throws Exception {
 		prepareDocumentForEditing();
-		
+
 		XTextCursor viewCursor = getSelection();
 		if (insertTextIntoNote > 0 && getRangePosition(viewCursor).equals("SwXBodyText")) {
 			// make footnote or endnote if cursor is in body text and a note style is selected
@@ -277,14 +277,14 @@ public class Document {
 			rangeToInsert = noteTextRange.getText().createTextCursorByRange(noteTextRange);
 			viewCursor.gotoRange(rangeToInsert, false);
 		}
-		
+
 		XText text = viewCursor.getText();
 		XTextCursor cursor = text.createTextCursorByRange(viewCursor);
 		XTextRange preNewline, postNewline;
-		
+
 		preNewline = text.createTextCursorByRange(viewCursor).getStart();
 		postNewline = text.createTextCursorByRange(viewCursor).getEnd();
-		
+
 		// move citation to its own paragraph so its formatting isn't altered automatically
 		// because of the text on either side of it
 		text.insertControlCharacter(preNewline, ControlCharacter.PARAGRAPH_BREAK, true);
@@ -304,21 +304,21 @@ public class Document {
 		PropertyValue inputStream = new PropertyValue();
 		inputStream.Name = "InputStream";
 		inputStream.Value = SequenceInputStream.createStreamFromSequence(Application.ctx, text.getBytes(StandardCharsets.ISO_8859_1));
-		
+
 		((XDocumentInsertable) UnoRuntime.queryInterface(XDocumentInsertable.class, cursor)).
 			insertDocumentFromURL("private:stream", new PropertyValue[] {filterName, inputStream});
 	}
-	
+
 	public ArrayList<ReferenceMark> convertPlaceholdersToFields(final ArrayList<String> placeholderIDs, int noteType, String fieldType) throws Exception {
 		prepareDocumentForEditing();
-		
+
 		ArrayList<ReferenceMark> marks = new ArrayList<ReferenceMark>();
 		ArrayList<XTextRange> importLinks = getImportLinks(text);
-		
+
 		if (placeholderIDs.size() != importLinks.size()) {
 			throw new Exception("convertPlaceholdersToFields: number of placeholders (" + importLinks.size() + ") do not match the number of provided placeholder IDs (" + placeholderIDs.size() + ")");
 		}
-		
+
 		// Sort import links by placeholderIDs order (which is just reverse order at the time of development, but
 		// who knows what will happen in the future).
 		Collections.sort(importLinks, new Comparator<XTextRange>() {
@@ -336,7 +336,7 @@ public class Document {
 				}
 			}
 		});
-		
+
 		// Replacing placeholders with fields
 		for (XTextRange xRange : importLinks) {
 			XTextCursor cursor = xRange.getText().createTextCursorByRange(xRange);
@@ -345,7 +345,7 @@ public class Document {
 
 		return marks;
 	}
-	
+
 	public int displayAlert(String text, int icon, int buttons) throws Exception {
 		if (Platform.isMac()) return displayAlertMacOS(text, icon, buttons);
 		// figure out appropriate buttons
@@ -359,20 +359,20 @@ public class Document {
 		} else {
 			ooButtons = MessageBoxButtons.BUTTONS_OK;
 		}
-		
+
 		XWindowPeer xWindow = (XWindowPeer) UnoRuntime.queryInterface(XWindowPeer.class, 	frame.getContainerWindow());
 		XMessageBoxFactory xToolkit = (XMessageBoxFactory) UnoRuntime.queryInterface(XMessageBoxFactory.class, xWindow.getToolkit());
 		MessageBoxType[] boxTypes = {MessageBoxType.ERRORBOX, MessageBoxType.MESSAGEBOX, MessageBoxType.WARNINGBOX};
-		
+
 		if (boxTypes[icon] == MessageBoxType.MESSAGEBOX && ooButtons != MessageBoxButtons.BUTTONS_OK) {
 			// MessageBox ignores ooButtons and only displays the OK button in LO 4.2+, so we change to WarningBox
 			icon = 2;
 		}
-		
-		XMessageBox box = xToolkit.createMessageBox(xWindow, boxTypes[icon], ooButtons, "Zotero Integration", text);			
-			
+
+		XMessageBox box = xToolkit.createMessageBox(xWindow, boxTypes[icon], ooButtons, "Citate Integration", text);
+
 		short result = box.execute();
-		
+
 		if(buttons == 2) {
 			return (result == 3 ? 0 : 1);
 		} if(buttons == 3 && result == 3) {
@@ -382,14 +382,14 @@ public class Document {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * Solution for https://github.com/zotero/zotero-libreoffice-integration/issues/21
 	 * https://bugs.documentfoundation.org/show_bug.cgi?id=106292
 	 */
 	public int displayAlertMacOS(String text, int icon, int buttons) throws Exception {
 		String script = "osascript -e \"tell app \\\"LibreOffice\\\" to display dialog \\\"" + text + "\\\"";
-		script += " with title \\\"Zotero Integration\\\" with icon " + icon + " buttons ";
+		script += " with title \\\"Citate Integration\\\" with icon " + icon + " buttons ";
 		switch (buttons) {
 		case 3:
 			script += "{\\\"Yes\\\", \\\"No\\\", \\\"Cancel\\\"} default button 1";
@@ -410,7 +410,7 @@ public class Document {
 		p.waitFor();
 		String output = new BufferedReader(new InputStreamReader(p.getInputStream()))
 				  .lines().collect(Collectors.joining("\n"));
-		
+
 		// ofc they spelt it 'canceled'
 		if (p.exitValue() != 0 && !output.contains("User canceled")) {
 			System.out.println(script);
@@ -430,14 +430,14 @@ public class Document {
 			return 0;
 		}
 	}
-		
+
 	public void activate() throws Exception {
 		if(System.getProperty("os.name").equals("Mac OS X")) {
 			Runtime runtime = Runtime.getRuntime();
 			runtime.exec(new String[] {"/usr/bin/osascript", "-e", "tell application \""+Application.ooName+"\" to activate"});
 		}
 	}
-	
+
 	public boolean canInsertField(String fieldType) throws Exception {
 		// first, check if cursor is in the bibliography (no sense offering to replace it)
 		XTextViewCursor selection = getSelection();
@@ -451,15 +451,15 @@ public class Document {
 				}
 			}
 		}
-		
+
 		// Also make sure that the cursor is not in any other place we can't insert a citation
 		String position = getRangePosition(selection);
-		
+
 		if(position.equals("SwXTextFrame")) {
 			displayAlert("Citations in text frames will be formatted as if they appear at the end of the document.", 2, 0);
 			return true;
 		}
-		
+
 		return (position.equals("SwXBodyText") || position.equals("SwXCell")
 				|| (!fieldType.equals("Bookmark") && position.equals("SwXFootnote")));
 	}
@@ -475,25 +475,25 @@ public class Document {
 	   			text.createTextCursorByRange(selectionCursor));
 		XParagraphCursor paragraphCursor2 = (XParagraphCursor) UnoRuntime.queryInterface(XParagraphCursor.class,
 				text.createTextCursorByRange(selectionCursor));
-		
+
 		// extend one cursor to the beginning of the paragraph and one to the end
 		paragraphCursor1.goLeft((short) 1, false);
 		paragraphCursor1.gotoStartOfParagraph(true);
 		paragraphCursor2.gotoEndOfParagraph(true);
-		
+
 		// get enumerator corresponding to first cursor
 		XEnumerationAccess enumeratorAccess = (XEnumerationAccess) UnoRuntime.queryInterface(XEnumerationAccess.class, paragraphCursor1);
 		Object nextElement = enumeratorAccess.createEnumeration().nextElement();
 		enumeratorAccess = (XEnumerationAccess) UnoRuntime.queryInterface(XEnumerationAccess.class, nextElement);
 		XEnumeration enumerator = enumeratorAccess.createEnumeration();
-		
+
 		while(enumerator.hasMoreElements()) {
 			// look for a ReferenceMark or Bookmark
 			XPropertySet textProperties = (XPropertySet) UnoRuntime.queryInterface(XPropertySet.class, enumerator.nextElement());
 			String textPropertyType = (String) textProperties.getPropertyValue("TextPortionType");
 			if(textPropertyType.equals(fieldType)) {
 				ReferenceMark mark = mMarkManager.getMark(textProperties.getPropertyValue(fieldType), fieldType);
-				
+
 				if(mark != null) {
 					// check second enumerator for the same field
 					enumeratorAccess = (XEnumerationAccess) UnoRuntime.queryInterface(XEnumerationAccess.class, paragraphCursor2);
@@ -512,10 +512,10 @@ public class Document {
 				}
 			}
 		}
-		
+
 		return null;
 	}
-	
+
 	public String getDocumentData() throws Exception {
 		if(checkExperimentalMode) {
 			if(Application.ooName.equals("LibreOffice")) {
@@ -537,16 +537,16 @@ public class Document {
 			}
 			checkExperimentalMode = false;
 		}
-		
+
 		if(statusExperimentalMode) {
-			displayAlert("\"Experimental (unstable) features\" are currently enabled in the LibreOffice preferences. In LibreOffice 3.5 and later, one of these experimental features is broken and prevents Zotero from operating properly.\n\nDisable \"Experimental (unstable) features\" in the LibreOffice preferences and restart LibreOffice.", 0, 0);
+			displayAlert("\"Experimental (unstable) features\" are currently enabled in the LibreOffice preferences. In LibreOffice 3.5 and later, one of these experimental features is broken and prevents Citate from operating properly.\n\nDisable \"Experimental (unstable) features\" in the LibreOffice preferences and restart LibreOffice.", 0, 0);
 			throw new Exception("ExceptionAlreadyDisplayed");
 		}
-		
+
 		if (checkForExportMarker()) {
 			return EXPORTED_DOCUMENT_MARKER[0];
 		}
-		
+
 		String data;
 		for(String prefsProperty : PREFS_PROPERTIES) {
 			data = properties.getProperty(prefsProperty);
@@ -554,25 +554,25 @@ public class Document {
 		}
 		return "";
 	}
-	
+
 	public void setDocumentData(String data) throws Exception {
 		prepareDocumentForEditing();
 		properties.setProperty(PREFS_PROPERTIES[0], data);
 	}
-	
+
 	public ArrayList<ReferenceMark> getFields(String fieldType) throws Exception {
 		// While this does not modify the doc the returned fields might
 		// so we have to ensure the undo context
 		prepareDocumentForEditing();
-		
+
 		ArrayList<ReferenceMark> marks = new ArrayList<ReferenceMark>();
-		
+
 		// get all ReferenceMarks/Bookmarks
 		if(fieldType.equals("ReferenceMark")) {
 			// add save event listener if necessary
 			Application.saveEventListener.attachTo(component, runtimeUID);
-			
-			XReferenceMarksSupplier referenceMarksSupplier = (XReferenceMarksSupplier) 
+
+			XReferenceMarksSupplier referenceMarksSupplier = (XReferenceMarksSupplier)
 				UnoRuntime.queryInterface(XReferenceMarksSupplier.class, component);
 			XIndexAccess markIndexAccess = (XIndexAccess) UnoRuntime.queryInterface(XIndexAccess.class,
 					referenceMarksSupplier.getReferenceMarks());
@@ -581,8 +581,8 @@ public class Document {
 				ReferenceMark mark = mMarkManager.getMark(markIndexAccess.getByIndex(i), fieldType);
 				if(mark != null) marks.add(mark);
 			}
-			
-			XTextSectionsSupplier textSectionSupplier = (XTextSectionsSupplier) 
+
+			XTextSectionsSupplier textSectionSupplier = (XTextSectionsSupplier)
 				UnoRuntime.queryInterface(XTextSectionsSupplier.class, component);
 			markIndexAccess = (XIndexAccess) UnoRuntime.queryInterface(XIndexAccess.class,
 					textSectionSupplier.getTextSections());
@@ -594,16 +594,16 @@ public class Document {
 		} else if(fieldType.equals("Bookmark")) {
 			// remove save event listener if necessary
 			Application.saveEventListener.detachFrom(component, runtimeUID);
-			
-			XBookmarksSupplier bookmarksSupplier = (XBookmarksSupplier) 
+
+			XBookmarksSupplier bookmarksSupplier = (XBookmarksSupplier)
 				UnoRuntime.queryInterface(XBookmarksSupplier.class, component);
 			XNameAccess markNameAccess = (XNameAccess) UnoRuntime.queryInterface(XNameAccess.class,
 					bookmarksSupplier.getBookmarks());
 			String[] markNames = markNameAccess.getElementNames();
-			
+
 			for(int i = 0; i<markNames.length; i++) {
 				String name = markNames[i];
-				
+
 				for(String prefix : Document.PREFIXES) {
 					if(name.contains(prefix)) {
 						ReferenceMark mark = mMarkManager.getMark(markNameAccess.getByName(name), fieldType);
@@ -619,19 +619,19 @@ public class Document {
 		Collections.sort(marks);
 		return marks;
 	}
-	
+
 	public ReferenceMark insertField(String fieldType, int noteType) throws Exception {
 		// duplicate selection cursor
 		XTextViewCursor selectionCursor = getSelection();
 		XTextCursor rangeToInsert = (XParagraphCursor) UnoRuntime.queryInterface(XParagraphCursor.class,
 	   			selectionCursor.getText().createTextCursorByRange(selectionCursor));
-		
+
 		return insertMarkAtRange(fieldType, noteType, rangeToInsert, null, null);
 	}
-	
+
 	public void convert(ReferenceMark mark, String fieldType, int noteType) throws Exception {
 		XTextCursor range = mark.getReplacementCursor();
-		
+
 		boolean isBookmark = mark instanceof Bookmark;
 		if(isBookmark && fieldType.equals("Bookmark")) {
 			// convert from one bookmark type to another
@@ -645,18 +645,18 @@ public class Document {
 			newMark.setCode(code);
 		}
 	}
-	
+
 	public void setBibliographyStyle(int firstLineIndent, int bodyIndent, int lineSpacing,
 			int entrySpacing, ArrayList<Number> arrayList, int tabStopCount) throws Exception {
 		prepareDocumentForEditing();
-		
+
 		XStyleFamiliesSupplier styleFamilies = (XStyleFamiliesSupplier) UnoRuntime.queryInterface(
 				XStyleFamiliesSupplier.class, component);
 		XNameAccess styleFamilyNames = styleFamilies.getStyleFamilies();
 		XNameAccess paraStyleNames = (XNameAccess) UnoRuntime.queryInterface(
 				XNameAccess.class, styleFamilyNames.getByName("ParagraphStyles"));
 		XPropertySet styleProps;
-		
+
 		try {
 			// use "Bibliography 1" if available
 			styleProps = (XPropertySet) UnoRuntime.queryInterface(XPropertySet.class,
@@ -664,29 +664,29 @@ public class Document {
 		} catch(Exception e) {
 			// otherwise, create it
 			XStyle style = (XStyle) UnoRuntime.queryInterface(XStyle.class,
-					docFactory.createInstance("com.sun.star.style.ParagraphStyle")); 
+					docFactory.createInstance("com.sun.star.style.ParagraphStyle"));
 			XNameContainer styleNameContainer = (XNameContainer) UnoRuntime.queryInterface(XNameContainer.class,
-					styleFamilyNames.getByName("ParagraphStyles")); 
+					styleFamilyNames.getByName("ParagraphStyles"));
 			styleNameContainer.insertByName("Bibliography 1", style);
 			style.setParentStyle("Default");
 			styleProps = (XPropertySet) UnoRuntime.queryInterface(XPropertySet.class, style);
 		}
-		
+
 		// first line indent
 		styleProps.setPropertyValue("ParaFirstLineIndent", (int) (firstLineIndent*MM_PER_100_TWIP));
-		
+
 		// indent
 		styleProps.setPropertyValue("ParaLeftMargin", (int) (bodyIndent*MM_PER_100_TWIP));
-		
+
 		// line spacing
 		LineSpacing lineSpacingStruct = new LineSpacing();
 		lineSpacingStruct.Mode = LineSpacingMode.MINIMUM;
 		lineSpacingStruct.Height = (short) (lineSpacing*MM_PER_100_TWIP);
 		styleProps.setPropertyValue("ParaLineSpacing", lineSpacingStruct);
-		
+
 		// entry spacing
 		styleProps.setPropertyValue("ParaBottomMargin", (int) (entrySpacing*MM_PER_100_TWIP));
-		
+
 		// tab stops
 		TabStop[] tabStopStruct = new TabStop[tabStopCount];
 		for(int i=0; i<tabStopCount; i++) {
@@ -695,15 +695,15 @@ public class Document {
 			tabStopStruct[i].Alignment = TabAlign.LEFT;
 		}
 		styleProps.setPropertyValue("ParaTabStops", tabStopStruct);
-		
+
 		// this takes less than half as many lines in py-appscript!
 	}
-	
+
 	public XTextViewCursor getSelection() {
 		XTextViewCursorSupplier supplier = (XTextViewCursorSupplier) UnoRuntime.queryInterface(XTextViewCursorSupplier.class, controller);
 		return supplier.getViewCursor();
 	}
-	
+
 	private boolean checkForExportMarker() throws Exception {
 		// get paragraphs
 		XEnumerationAccess xParaAccess = UnoRuntime.queryInterface(
@@ -751,10 +751,10 @@ public class Document {
 		}
 		return false;
 	}
-	
+
 	private ReferenceMark insertMarkAtRange(String fieldType, int noteType, XTextCursor rangeToInsert, String code, String customBookmarkName) throws Exception {
 		prepareDocumentForEditing();
-		
+
 		XNamed mark;
 		String rawCode;
 
@@ -791,7 +791,7 @@ public class Document {
 			if(rawCode == null) {
 				rawCode = BOOKMARK_REFERENCE_PROPERTY+getRandomString(BOOKMARK_ADD_CHARS);
 			}
-			
+
 			mark = (XNamed) UnoRuntime.queryInterface(XNamed.class,
 					docFactory.createInstance("com.sun.star.text.Bookmark"));
 			mark.setName(rawCode);
@@ -802,7 +802,7 @@ public class Document {
 		// attach field to range
 		XTextContent markContent = (XTextContent) UnoRuntime.queryInterface(XTextContent.class, mark);
 		markContent.attach(rangeToInsert);
-		
+
 		ReferenceMark newMark = mMarkManager.getMark(mark, fieldType);
 		if(fieldType.equals("Bookmark") && customBookmarkName == null) {
 			// set code for a bookmark
@@ -810,7 +810,7 @@ public class Document {
 		}
 		return newMark;
 	}
-	
+
 	private ArrayList<XTextRange> getImportLinks(XText xText) throws Exception {
 		ArrayList<XTextRange> importLinks = new ArrayList<XTextRange>();
 		XEnumerationAccess xParaAccess = UnoRuntime.queryInterface(
@@ -832,21 +832,21 @@ public class Document {
 				Object textPortion = xPortionEnum.nextElement();
 				XPropertySet propertySet = UnoRuntime.queryInterface(XPropertySet.class, textPortion);
 				XTextRange range = UnoRuntime.queryInterface(XTextRange.class, textPortion);
-				
+
 				// Literal/visual breaks in the page are returned as separate portions of the paragraph
 				// of 0 length. We skip them and isAdjacentToLast will handle merging
 				String portionType = (String) propertySet.getPropertyValue("TextPortionType");
 				if (portionType.equals("SoftPageBreak")) {
 					continue;
 				}
-				
+
 				String url = "";
 				boolean isNote;
 				try {
 					isNote = ((String) propertySet.getPropertyValue(
 							"TextPortionType")).equals("Footnote");;
 				} catch (Exception e) {continue;}
-				
+
 				if (isNote) {
 					importLinks.addAll(getImportLinks((XText) UnoRuntime.queryInterface(
 								XText.class, propertySet.getPropertyValue("Footnote"))));
@@ -873,7 +873,7 @@ public class Document {
 								// Different texts (body/footnote), nothing to do
 							}
 						}
-						
+
 						if (isAdjacentToLast) {
 							XTextCursor cursor = rangeText.createTextCursorByRange(lastRange);
 							cursor.gotoRange(range.getEnd(), true);
@@ -887,7 +887,7 @@ public class Document {
 		}
 		return importLinks;
 	}
-	
+
 	private ArrayList<XTextRange> getImportLinksFromTable(Object paragraph) throws Exception {
 		ArrayList<XTextRange> importLinks = new ArrayList<XTextRange>();
 		XTextTable xTable = UnoRuntime.queryInterface(XTextTable.class, paragraph);
@@ -898,12 +898,12 @@ public class Document {
 		}
 		return importLinks;
 	}
-	
+
 	private String getRangePosition(XTextRange selection) {
 		XServiceInfo serviceInfo = (XServiceInfo) UnoRuntime.queryInterface(XServiceInfo.class, selection.getText());
 		return serviceInfo.getImplementationName();
 	}
-	
+
 	private void prepareDocumentForEditing() {
 		if (undoManager == null) {
 			XUndoManagerSupplier ums = (XUndoManagerSupplier) UnoRuntime.queryInterface(XUndoManagerSupplier.class, component);
@@ -930,10 +930,10 @@ public class Document {
 		for(int i = 0; i < len; i++) sb.append(randomCharacterSet.charAt(rand.nextInt(randomCharacterSet.length())));
 		return sb.toString();
 	}
-	
+
 	static String getErrorString(Exception e) {
 		StringWriter sw = new StringWriter();
 		e.printStackTrace(new PrintWriter(sw));
-		return "An error occurred communicating with Zotero:\n"+sw.toString();
+		return "An error occurred communicating with Citate:\n"+sw.toString();
 	}
 }

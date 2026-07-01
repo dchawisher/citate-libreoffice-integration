@@ -72,7 +72,7 @@ const UNOPKG_RELPATHS = {
 var Plugin = new (function() {
 	this.UNOPKG_PATHS_PREF = "unopkgPaths";
 	
-	this.EXTENSION_STRING = "Zotero LibreOffice Integration";
+	this.EXTENSION_STRING = "Citate LibreOffice Integration";
 	this.EXTENSION_ID = "zoteroLibreOfficeIntegration@zotero.org";
 	this.EXTENSION_PREF_BRANCH = "extensions.zoteroOpenOfficeIntegration.";
 	this.EXTENSION_DIR = "zotero-libreoffice-integration";
@@ -229,7 +229,7 @@ var Plugin = new (function() {
 	 */
 	this.getOxtPath = function() {
 		var oxt = this.pathToAddon.clone();
-		oxt.append("Zotero_LibreOffice_Integration.oxt");
+		oxt.append("Citate_LibreOffice_Integration.oxt");
 		return oxt;
 	}
 	
